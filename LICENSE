@@ -1,0 +1,23 @@
+Fizika 11 — 11-sinf uchun interaktiv elektron darslik
+© 2026 Meliqo‘ziyev D.J.
+
+1. Darslik mazmuni — CC BY-NC-SA 4.0
+
+   Mavzu, laboratoriya va lug‘at matnlari (gen/mavzular.py, gen/labs.py),
+   barcha HTML sahifalar, img/hero-lab.webp va img/favicon.svg
+   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+   litsenziyasi asosida tarqatiladi:
+   https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+2. Dastur kodi — MIT
+
+   gen/build.py, gen/common.py, gen/alifbo.py hamda js/ va css/ papkalaridagi
+   kod MIT litsenziyasi asosida tarqatiladi. To‘liq matni: LICENSE-CODE.
+   Dizayn va kod «Umumiy fizika» elektron darsligidan
+   (https://github.com/Dadaxon82/Umumiy-fizika) olingan.
+
+3. Uchinchi tomon fayllari — o‘z litsenziyalarida qoladi
+
+   - vendor/katex/   KaTeX, MIT (vendor/katex/LICENSE)
+   - vendor/fonts/   Inter, Figtree, JetBrains Mono va STIX Two Text,
+                     SIL Open Font License 1.1 (vendor/fonts/LICENSE-*.txt)
