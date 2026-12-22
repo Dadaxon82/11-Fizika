@@ -600,3 +600,7 @@ input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;co
 [data-theme="light"] h1 span,[data-theme="light"] .grad{background-image:linear-gradient(90deg,#1d4ed8,#0e7490,#047857,#1d4ed8)}
 [data-theme="dark"] .lang-switch button[aria-pressed="true"]{background:#2563eb}
 [data-til="ru"] .ta,[data-til="en"] .ta{display:none}
+
+.doc-sec h3.kichik{margin:1rem 0 .3rem;font-size:.98rem;color:inherit}
+[data-theme="light"] .doc-sec h3.kichik{color:inherit}
+.steps8 .katex-base,.hints .katex-base{margin:.2em 0}

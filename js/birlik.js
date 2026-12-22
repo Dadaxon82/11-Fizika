@@ -26,7 +26,7 @@ const parse = s => {
 const check = (txt, [v, u]) => {
   const p = parse(txt); if (!p) return [0, 'Son kiriting, masalan: ' + nf(12.5) + ' ' + u];
   const need = unit(u); let x = p.v, g = need;
-  if (!p.u) { if (u && !['marta', 'ta', ''].includes(u)) return [0, 'Birligini ham yozing, masalan: ' + u]; }
+  if (!p.u) { if (u && v && !['marta', 'ta', ''].includes(u)) return [0, 'Birligini ham yozing, masalan: ' + u]; }
   else { g = unit(p.u); if (!g) return [0, `«${p.u.replace(/[<>&]/g, '')}» birligi tushunilmadi. Kutilgan ko‘rinish: ${u}`]; if (g.slice(1).some((e, i) => e !== need[i + 1])) return [0, 'Bu boshqa kattalikning birligi. Nima so‘ralganini qayta o‘qing.']; }
   const a = x * g[0], b = v * need[0], r = b ? a / b : a;
   if (b === 0 ? Math.abs(a) < 1e-12 : Math.abs(r - 1) < .035) return [1, 'To‘g‘ri!'];
@@ -35,7 +35,7 @@ const check = (txt, [v, u]) => {
   return [0, 'Hali to‘g‘ri emas. Formulani va berilganlarni qayta tekshiring.'];
 };
 
-Object.assign(W, { kWh: [3.6e6, 1, 2, -2], MWh: [3.6e9, 1, 2, -2], GWh: [3.6e12, 1, 2, -2], 'm.a.b.': [1.66e-27, 1], 'm.a.b': [1.66e-27, 1], VAr: [1, 1, 2, -3], piksel: [1], zarra: [1], yemirilish: [1], sr: [1], kg: [1, 1] });
+Object.assign(W, { kWh: [3.6e6, 1, 2, -2], MWh: [3.6e9, 1, 2, -2], GWh: [3.6e12, 1, 2, -2], 'm.a.b.': [1.66e-27, 1], 'm.a.b': [1.66e-27, 1], VAr: [1, 1, 2, -3], piksel: [1], million: [1], mln: [1], zarra: [1], yemirilish: [1], sr: [1], kg: [1, 1] });
 // Bir nechta javob: «12 V; 0,6 A»
 const checkAll = (txt, ans) => {
   const p = txt.split(/;/).map(x => x.trim()).filter(Boolean);
