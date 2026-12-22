@@ -1,0 +1,4 @@
+Fizika 11 elektron darslik (oflayn nusxa)
+1. ZIP faylni papkaga to'liq oching.
+2. index.html faylini Chrome, Edge, Firefox yoki Safari brauzerida oching. Internet kerak emas.
+3. Saytga joylash uchun papkadagi hamma fayllarni hostingga (masalan, GitHub Pages) yuklang.
