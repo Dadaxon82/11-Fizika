@@ -1,0 +1,9 @@
+FIZIKA 11. HAYOT SIMFONIYASI (elektron darslik)
+
+Ochish: ZIP ni to'liq oching (papkaga chiqaring), so'ng index.html faylini brauzerda oching.
+Internet kerak emas. Chrome yoki Edge ning yangi versiyasi tavsiya qilinadi.
+Natijalar faqat shu qurilmadagi brauzerda saqlanadi.
+
+Diktor ovozi (UZ, RU, EN) kompyuterda sintez qilingan.
+Avtomatik sinov Chrome brauzerida o'tkazilgan. Haqiqiy telefon va planshetda hali sinalmagan.
+Litsenziyalar: LITSENZIYA-KOD.txt, vendor/ papkasi va rasmlar.html (fotosuratlar mualliflari).
