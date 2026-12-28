@@ -30,8 +30,8 @@ const applyLang = ch => {
   $$('[data-t]').forEach(e => { const u = KT.ui[e.dataset.t]; if (u) { e.textContent = u[i]; e.lang = lang; } });
   $$('[data-mt],[data-bt]').forEach(e => { const a = e.dataset.mt ? KT.mt[e.dataset.mt] : KT.bt[e.dataset.bt]; if (e._uz == null) e._uz = e.innerHTML; if (i) e.textContent = a[i - 1]; else e.innerHTML = e._uz; e.lang = lang; });
   $$('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  const F = ['umum', ...(KT.tl.includes(page) ? ['mavzu-' + page.replace(/^[a-z]+-/, '')] : [])];
-  TARJIMA.set(lang, F).then(() => { if (!KT.tl.includes(page) && !KT.til.includes(page)) D.documentElement.lang = 'uz'; if (ch) { MSL.lang(); LabUI.lang(); } });
+  const F = ['umum', ...(KT.tl.includes(page) ? ['mavzu-' + page.replace(/^[a-z]+-/, '')] : ['sahifa']), ...(page === 'masalalar' ? ['topsh'] : [])];
+  TARJIMA.set(lang, F).then(() => { if (!KT.tl.includes(page) && !KT.til.includes(page)) D.documentElement.lang = 'uz'; if (page === 'masalalar' && window._ml) window._ml(); if (ch) { BSB.lang(); MSL.lang(); LabUI.lang(); } });
   const n = $('.lang-note'); n.hidden = !i || KT.tl.includes(page) || KT.til.includes(page); n.lang = lang; n.classList.add('notranslate'); n.textContent = ['', 'Полный перевод есть у готовых тем (в оглавлении у них открыты три страницы). Здесь переведены меню, названия разделов, тем и термины, остальной текст на узбекском.', 'Finished topics are fully translated (the contents list shows three open pages for them). Here menus, section names, topic titles and key terms are translated; the rest is in Uzbek.'][i];
 };
 $$('.lang-switch button').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('lang', lang); applyLang(1); });
@@ -96,23 +96,14 @@ main.addEventListener('change', e => {
 });
 main.addEventListener('input', e => keep(e.target));
 // Maydonlarni saqlash va tiklash
-const NOKEEP = '.msl,.lab,.v3,.mfilter,.sel,.lt';
+const NOKEEP = '.bsb,.msl,.lab,.v3,.mfilter,.sel,.lt';
 const key = t => page + '|' + (t.type === 'radio' ? t.name : t._i);
 const keep = t => { if (!t.matches || !t.matches('input,textarea') || t.type === 'range' || t.closest(NOKEEP)) return; const k = key(t), v = t.type === 'radio' ? t.value : t.value; if (v === '') delete R.f[k]; else R.f[k] = v; save(); };
 const restore = () => { let i = 0; $$('input,textarea', main).forEach(t => { if (t.type === 'range' || t.closest(NOKEEP)) return; if (t.type === 'radio') { if (R.f[page + '|' + t.name] === t.value) t.checked = true; } else { t._i = i++; const v = R.f[key(t)]; if (v != null) t.value = v; } }); };
 
 // ---------- Ovoz ----------
-let talking = null; const hush = () => { OVOZ.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); if (talking) { talking.classList.remove('on'); talking.setAttribute('aria-pressed', false); talking = null; } };
-const speak = b => {
-  if (talking) return hush(); let n = $('.v-msg', b.parentNode); if (!n) { n = D.createElement('span'); n.className = 'v-msg small muted'; n.setAttribute('role', 'status'); b.after(n); } n.textContent = '';
-  if (!window.speechSynthesis) { n.textContent = 'Bu brauzer ovozli o‘qishni qo‘llamaydi.'; return; }
-  const go = () => {
-    const V = speechSynthesis.getVoices(), v = V.find(x => /^uz/i.test(x.lang)) || V.find(x => /^tr/i.test(x.lang)) || V.find(x => /^az/i.test(x.lang)); if (!v) { n.textContent = 'Qurilmangizda o‘zbekcha yoki turkcha ovoz topilmadi.'; return; }
-    const S = $$('#kirish > p:not(.small), #kirish > ul:first-of-type li, #nazariya p, #nazariya h3, #bobda li, #hikoya p', main).filter(x => !x.closest('figure,.formula,table')).map(x => { const c = x.cloneNode(true); $$('.katex-html,annotation,.tri,sup', c).forEach(y => y.remove()); return c.textContent.replace(/[‘’ʻ]/g, "'").trim(); }).filter(Boolean);
-    talking = b; b.classList.add('on'); b.setAttribute('aria-pressed', true); S.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = .95; if (i === S.length - 1) u.onend = hush; speechSynthesis.speak(u); });
-  };
-  if (speechSynthesis.getVoices().length) go(); else { let k = 0; speechSynthesis.onvoiceschanged = () => { if (!k++) go(); }; setTimeout(() => { if (!k++) go(); }, 800); }
-};
+const hush = () => { OQISH.stop(); OVOZ.stop(); if (window.speechSynthesis) speechSynthesis.cancel(); };
+const speak = b => OQISH.toggle(b, page, main);
 
 // ---------- Rasm ustiga chizish ----------
 const pads = r => $$('.chiz', r).forEach(c => { const d = D.createElement('div'); d.className = 'padb'; d.innerHTML = '<button type="button" class="secondary" data-pad aria-pressed="false">✎ Rasm ustiga chizish</button><button type="button" class="secondary" data-padclr hidden>Tozalash</button>'; c.append(d); });
@@ -128,7 +119,8 @@ const PGS = {
   index() { const q = $('#q'), o = $('#qout'); q.oninput = () => { const s = norm(q.value.trim()); if (s.length < 2) { o.innerHTML = ''; return; } const r = [...KT.m.filter(m => norm(m[3] + ' ' + (KT.mt[m[0]] || []).join(' ')).includes(s) || m[1] === s).map(m => [href(m[2]), `<b>${m[1]}</b> ${m[3]}`, 'mavzu']), ...KT.x.filter(x => x[0].startsWith(s)).map(x => [href(x[1]), `<b>${x[0]}-mashq</b> ${x[2]}`, 'mashq']), ...KT.g.filter(g => norm(g[0] + ' ' + g[2]).includes(s)).map(g => [href(g[1], 'kirish'), g[0], 'atama · ' + g[2]])]; o.innerHTML = r.length ? r.slice(0, 20).map(x => `<li><a href="${x[0]}">${x[1]}</a> <span class="muted">${x[2]}</span></li>`).join('') : '<li class="muted">Hech narsa topilmadi. Boshqa so‘z bilan urinib ko‘ring.</li>'; }; },
   masalalar() {
     let lim = 30; const F = ['fb', 'fs', 'ft', 'fh', 'fq'].map(i => $('#' + i)), TN = { hisob: 'hisoblash', sifat: 'tushuntirish', jadval: 'jadval', chizish: 'chizish', test: 'test' }, st = window._mf || []; F.forEach((f, i) => { if (st[i]) f.value = st[i]; });
-    const draw = () => { const [b, s, t, h, q] = window._mf = F.map(f => f.value), nq = norm(q.trim()), r = KT.t.filter(x => (!b || x[0][6] === b) && (!s || String(x[3]) === s) && (!t || x[4] === t) && (!h || (h === '1') === !!R.t['c:' + x[0]]) && (!nq || norm(x[5]).includes(nq))); $('#mc').textContent = `${r.length} ta topshiriq`; $('#ml').innerHTML = r.slice(0, lim).map(x => { const m = KT.m.find(q => q[0] === x[2]); return `<a class="mcard lk${R.t['c:' + x[0]] ? ' solved' : ''}" href="${href(x[1], x[0])}"><span class="mh"><b>${x[0]}</b><span class="chip">${['', 'Tayanch', 'O‘rta', 'Murakkab'][x[3]]}</span><span class="chip v">${TN[x[4]]}</span>${R.t['c:' + x[0]] ? '<span class="chip g">yechilgan</span>' : ''}</span><span class="cond">${esc(x[5])}${x[5].length > 148 ? '…' : ''}</span>${m ? `<span class="muted small">${m[1]}. ${m[3]}</span>` : ''}</a>`; }).join(''); $('#mm').hidden = r.length <= lim; };
+    const tq = id => { const a = TIL !== 'uz' && window.TQT && TQT[id]; return a && a[TIL === 'ru' ? 0 : 1]; };
+    const draw = window._ml = () => { const [b, s, t, h, q] = window._mf = F.map(f => f.value), nq = norm(q.trim()), r = KT.t.filter(x => (!b || x[0][6] === b) && (!s || String(x[3]) === s) && (!t || x[4] === t) && (!h || (h === '1') === !!R.t['c:' + x[0]]) && (!nq || norm(x[5] + ' ' + (tq(x[0]) || '')).includes(nq))); $('#mc').textContent = `${r.length} ta topshiriq`; $('#ml').innerHTML = r.slice(0, lim).map(x => { const m = KT.m.find(q => q[0] === x[2]); return `<a class="mcard lk${R.t['c:' + x[0]] ? ' solved' : ''}" href="${href(x[1], x[0])}"><span class="mh"><b>${x[0]}</b><span class="chip">${['', 'Tayanch', 'O‘rta', 'Murakkab'][x[3]]}</span><span class="chip v">${TN[x[4]]}</span>${R.t['c:' + x[0]] ? '<span class="chip g">yechilgan</span>' : ''}</span>${tq(x[0]) ? `<span class="cond notranslate">${esc(tq(x[0]))}</span>` : `<span class="cond">${esc(x[5])}${x[5].length > 148 ? '…' : ''}</span>`}${m ? `<span class="muted small">${m[1]}. ${m[3]}</span>` : ''}</a>`; }).join(''); $('#mm').hidden = r.length <= lim; };
     F.forEach(f => f.oninput = () => { lim = 30; draw(); }); $('#mm').onclick = () => { lim += 30; draw(); }; draw();
   },
   natijalarim() {
@@ -149,7 +141,7 @@ const init = () => {
   $$('.reja', main).forEach(r => { tab(r, 0); const b = R.r[r.dataset.rid]; if (b && b.tx != null) { const i = $(`input[name="${r.id}-tx"][value="${b.tx}"]`, r); if (i) i.checked = true; } });
   restore(); $$('.mcard[data-task]', main).forEach(c => { cardKeys(c).forEach(k => { if (R.t[k] === 1) { const b = $(`[data-k="${k}"]`, c); b.classList.add('okb'); } }); cardState(c); });
   $$('.quiz.mini', main).forEach(q => { const c = $('input:checked', q); if (c) $('.q', q).classList.add(c.value === $('.q', q).dataset.a ? 'right' : 'wrong'); });
-  pads(main); if (PGS[page]) PGS[page](); LabUI.mount(main); MSL.mount(main); applyLang();
+  pads(main); if (PGS[page]) PGS[page](); LabUI.mount(main); BSB.mount(main); MSL.mount(main); applyLang();
   const L = $$('.toc a', main); if (tocIO) tocIO.disconnect(); if (L.length && 'IntersectionObserver' in window) { const by = {}; L.forEach(a => by[a.dataset.sec || a.getAttribute('href').slice(1)] = a); tocIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { L.forEach(a => { a.classList.remove('on'); a.removeAttribute('aria-current'); }); const a = by[e.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); } } }), { rootMargin: '-20% 0px -70% 0px' }); $$('.doc-sec', main).forEach(s => tocIO.observe(s)); }
 };
 if (!SPA) { page = D.body.dataset.page; init(); return; }

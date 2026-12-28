@@ -672,3 +672,17 @@ input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;co
 .olt{width:max-content}.olt .katex{white-space:nowrap}.olt .nb{display:inline}
 .lb-eye .ms-bk{padding:.35rem .6rem;color:#e6eefb;font:600 .86rem/1.35 'Inter',Arial,sans-serif}.lb-eye .ms-bk p{margin:0;white-space:nowrap}.lb-eye .ms-bk .x{color:#ffd84a}.lb-eye .ms-bk i{font-weight:500;color:#9fd0ff}
 @media(max-width:480px){.lb-eye .ms-bk{font-size:.7rem}}
+
+/* Ovozli o'qish va BSB */
+.oqi{outline:2px solid var(--cyan);outline-offset:6px;border-radius:6px}
+.oq-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;display:flex;gap:.4rem;align-items:center;padding:.5rem .7rem;border:1px solid var(--line);border-radius:14px;background:#0b1630f2;color:#e2e8f0;box-shadow:0 10px 30px #0006;max-width:calc(100vw - 16px)}
+.oq-bar button{min-height:44px;min-width:44px;white-space:nowrap}.oq-bar i{font:600 .8rem 'JetBrains Mono',monospace;white-space:nowrap}
+[data-theme="light"] .oq-bar{background:#fffffff5;color:#0f172a}
+.bsb-c0{max-width:980px}.bsb fieldset{min-width:0}.bsb-t legend,.bsb-o legend{font-weight:700;padding:0 .3rem;color:#f1f5f9}
+[data-theme="light"] .bsb-t legend,[data-theme="light"] .bsb-o legend{color:#0f172a}
+.bsb-ov{min-width:44px;min-height:44px;margin:.2rem 0 .4rem}
+.bsb-o{margin:.8rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:14px;display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+.bsb-o label{display:flex;gap:.5rem;align-items:center;min-height:44px;cursor:pointer}.bsb-o input{accent-color:var(--cyan)}
+.bsb-w{width:100%}.bsb-x:not(:empty){margin:.7rem 0}.bsb-j{font-size:1.1rem}.bsb .tw{overflow-x:auto}
+.bsb-t legend,.bsb-o legend{float:left;width:100%}.bsb-t legend+*{clear:both}.bsb-o legend+*{clear:both}
+.tw{overflow-x:auto}@media(max-width:760px){.t.gls{min-width:720px}#ntab .t{min-width:600px}#qamrov .t{min-width:1150px}}
