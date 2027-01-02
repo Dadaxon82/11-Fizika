@@ -25,13 +25,16 @@ const labHome = go => { const home = $('.lb-home', main), el = $('.lab', main); 
 main.addEventListener('labscore', e => { R.l[e.detail.id] = Math.max(R.l[e.detail.id] || 0, e.detail.s); save(); });
 
 // ---------- Til va rejim ----------
+const sarlavha = s => s.split(' · ').map(p => { const t = TR(p), j = p.indexOf(': '); return t !== p || j < 0 ? t : TR(p.slice(0, j)) + ': ' + TR(p.slice(j + 2)); }).join(' · ').replace(/<[^>]+>/g, '');
+let asl = '', asp = '';
 const applyLang = ch => {
+  if (asp !== page || !asl) { asp = page; asl = D.title; }
   const i = { uz: 0, ru: 1, en: 2 }[lang]; hush(); D.documentElement.dataset.til = lang;
   $$('[data-t]').forEach(e => { const u = KT.ui[e.dataset.t]; if (u) { e.textContent = u[i]; e.lang = lang; } });
   $$('[data-mt],[data-bt]').forEach(e => { const a = e.dataset.mt ? KT.mt[e.dataset.mt] : KT.bt[e.dataset.bt]; if (e._uz == null) e._uz = e.innerHTML; if (i) e.textContent = a[i - 1]; else e.innerHTML = e._uz; e.lang = lang; });
   $$('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   const F = ['umum', ...(KT.tl.includes(page) ? ['mavzu-' + page.replace(/^[a-z]+-/, '')] : ['sahifa']), ...(page === 'masalalar' ? ['topsh'] : [])];
-  TARJIMA.set(lang, F).then(() => { if (!KT.tl.includes(page) && !KT.til.includes(page)) D.documentElement.lang = 'uz'; if (page === 'masalalar' && window._ml) window._ml(); if (ch) { BSB.lang(); MSL.lang(); LabUI.lang(); } });
+  TARJIMA.set(lang, F).then(() => { if (!KT.tl.includes(page) && !KT.til.includes(page)) D.documentElement.lang = 'uz'; D.title = lang === 'uz' ? asl : sarlavha(asl); if (page === 'masalalar' && window._ml) window._ml(); if (ch) { BSB.lang(); MSL.lang(); LabUI.lang(); } });
   const n = $('.lang-note'); n.hidden = !i || KT.tl.includes(page) || KT.til.includes(page); n.lang = lang; n.classList.add('notranslate'); n.textContent = ['', 'Полный перевод есть у готовых тем (в оглавлении у них открыты три страницы). Здесь переведены меню, названия разделов, тем и термины, остальной текст на узбекском.', 'Finished topics are fully translated (the contents list shows three open pages for them). Here menus, section names, topic titles and key terms are translated; the rest is in Uzbek.'][i];
 };
 $$('.lang-switch button').forEach(b => b.onclick = () => { lang = b.dataset.lang; LS.set('lang', lang); applyLang(1); });
@@ -55,8 +58,8 @@ main.addEventListener('click', e => {
   else if ('hint' in d) { const o = $('.hints', b.closest('.numb')); o.hidden = false; const n = $$('li', o).find(l => l.hidden); if (n) n.hidden = false; if (!$$('li', o).some(l => l.hidden)) b.disabled = true; }
   else if ('self' in d) { const w = b.closest('.modb'); $$('[data-self]', w).forEach(x => x.setAttribute('aria-pressed', x === b)); done(w.dataset.k, d.self === '1'); if (d.self === '0') { delete R.t[w.dataset.k]; save(); mark(w.dataset.k); $('details', w).open = false; } }
   else if ('mode' in d) { const c = b.closest('.mcard'); $$('[data-mode]', c).forEach(x => x.setAttribute('aria-pressed', x === b)); $$('details.sol', c).forEach(x => x.open = d.mode === 'learn'); }
-  else if ('step' in d) { const r = b.closest('.reja'), t = $$('[role=tab]', r), i = t.findIndex(x => x.getAttribute('aria-selected') === 'true'); tab(r, Math.max(0, Math.min(6, i + +d.step)), true); }
-  else if (b.getAttribute('role') === 'tab') tab(b.closest('.reja'), $$('[role=tab]', b.closest('.reja')).indexOf(b), true);
+  else if ('step' in d) { const r = b.closest('.reja'), t = $$('.steps7 [role=tab]', r), i = t.findIndex(x => x.getAttribute('aria-selected') === 'true'); tab(r, Math.max(0, Math.min(6, i + +d.step)), true); }
+  else if (b.getAttribute('role') === 'tab' && b.closest('.steps7')) tab(b.closest('.reja'), $$('.steps7 [role=tab]', b.closest('.reja')).indexOf(b), true);
   else if ('saveTx' in d) { const r = b.closest('.reja'), c = $('input:checked', r), f = $('.fbk', b.closest('.step-pane')); if (!c) return show(f, 'no', 'Avval bitta javobni tanlang.'); band(r).tx = +c.value; save(); show(f, 'info', 'Taxminingiz saqlandi. Uni 5-qadamda natija bilan solishtirasiz.'); }
   else if ('xato' in d) { const f = $('.fbk', b.closest('.step-pane')), ok = d.xato === f.dataset.right, w = f._w || (f._w = f.innerHTML); show(f, ok ? 'ok' : 'no', (ok ? '<b>To‘g‘ri.</b> ' : '<b>Yana o‘ylab ko‘ring.</b> ') + w); }
   else if ('quiz' in d) quizCheck(b.closest('.quiz'));
@@ -73,15 +76,15 @@ const copy = (t, b) => { const o = b.textContent, ok = () => { b.textContent = '
 // 7 qadam
 const band = r => R.r[r.dataset.rid] || (R.r[r.dataset.rid] = { s: 0 });
 const bandDone = r => { if (!r) return; const b = band(r); b.d = 1; b.s |= 127; save(); tabMarks(r); };
-const tabMarks = r => { const b = band(r); $$('[role=tab]', r).forEach((t, i) => t.classList.toggle('done', !!(b.s & 1 << i))); };
+const tabMarks = r => { const b = band(r); $$('.steps7 [role=tab]', r).forEach((t, i) => t.classList.toggle('done', !!(b.s & 1 << i))); };
 const tab = (r, i, foc) => {
-  const T = $$('[role=tab]', r), P = $$('.step-pane', r), was = T.findIndex(x => x.getAttribute('aria-selected') === 'true'), b = band(r); if (was !== i) b.s |= 1 << was;
+  const T = $$('.steps7 [role=tab]', r), P = $$('.step-pane', r), was = T.findIndex(x => x.getAttribute('aria-selected') === 'true'), b = band(r); if (was !== i) b.s |= 1 << was;
   T.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; P[j].hidden = j !== i; }); if (foc) T[i].focus({ preventScroll: true }); tabMarks(r); save();
   $('[data-step="-1"]', r).disabled = i === 0; $('[data-step="1"]', r).disabled = i === 6;
   if (i === 4) { const f = $('.tx-back', r), t = b.tx; if (t == null) show(f, 'info', 'Siz 2-qadamda taxmin saqlamagansiz. Qaytib, taxmin qilib ko‘ring.'); else { const l = $(`input[name="${r.id}-tx"][value="${t}"]`, r).nextElementSibling.innerHTML, rt = $(`input[name="${r.id}-tx"][value="${r.dataset.a}"]`, r).nextElementSibling.innerHTML, ok = +r.dataset.a === t; show(f, ok ? 'ok' : 'no', `Taxminingiz: <b>${l}</b>. ${ok ? 'Taxmin tasdiqlandi.' : `To‘g‘ri javob: <b>${rt}</b>.`} ${r.dataset.why}`); } }
 };
 main.addEventListener('keydown', e => {
-  if (e.target.getAttribute && e.target.getAttribute('role') === 'tab') { const r = e.target.closest('.reja'), T = $$('[role=tab]', r), i = T.indexOf(e.target), n = { ArrowRight: (i + 1) % 7, ArrowLeft: (i + 6) % 7, Home: 0, End: 6 }[e.key]; if (n != null) { e.preventDefault(); tab(r, n, true); } }
+  if (e.target.getAttribute && e.target.getAttribute('role') === 'tab' && e.target.closest('.steps7')) { const r = e.target.closest('.reja'), T = $$('.steps7 [role=tab]', r), i = T.indexOf(e.target), n = { ArrowRight: (i + 1) % 7, ArrowLeft: (i + 6) % 7, Home: 0, End: 6 }[e.key]; if (n != null) { e.preventDefault(); tab(r, n, true); } }
   else if (e.key === 'Enter' && e.target.matches('.numb input')) { e.preventDefault(); $('[data-check]', e.target.closest('.numb')).click(); }
 });
 // Test
@@ -144,7 +147,14 @@ const init = () => {
   pads(main); if (PGS[page]) PGS[page](); LabUI.mount(main); BSB.mount(main); MSL.mount(main); applyLang();
   const L = $$('.toc a', main); if (tocIO) tocIO.disconnect(); if (L.length && 'IntersectionObserver' in window) { const by = {}; L.forEach(a => by[a.dataset.sec || a.getAttribute('href').slice(1)] = a); tocIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { L.forEach(a => { a.classList.remove('on'); a.removeAttribute('aria-current'); }); const a = by[e.target.id]; if (a) { a.classList.add('on'); a.setAttribute('aria-current', 'true'); } } }), { rootMargin: '-20% 0px -70% 0px' }); $$('.doc-sec', main).forEach(s => tocIO.observe(s)); }
 };
-if (!SPA) { page = D.body.dataset.page; init(); return; }
+// ---------- Bo‘lim havolasi bilan ochilgan sahifa ----------
+// Yuqoridagi rasm, formula va modellar keyinroq kattalashib, bo‘limni surib yuboradi: o‘quvchi o‘zi harakat qilguncha u joyida ushlab turiladi.
+const bolimUshla = () => {
+  const b = /^#[\w.-]+$/.test(location.hash) && performance.getEntriesByType('navigation')[0]?.type === 'navigate' && D.getElementById(location.hash.slice(1)); if (!b || !('ResizeObserver' in window)) return;
+  const ko = new ResizeObserver(() => b.scrollIntoView({ behavior: 'instant' })), qoy = () => ko.disconnect(); ko.observe(D.body); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(x => addEventListener(x, qoy, { once: true, passive: true }));
+  addEventListener('load', () => requestAnimationFrame(() => setTimeout(qoy, 4000)));
+};
+if (!SPA) { page = D.body.dataset.page; init(); bolimUshla(); return; }
 
 // ---------- Bitta sahifali rejim: #mavzu-1-1 yoki #mavzu-1-1-test ----------
 const PGL = KT.pg.map(p => p[0]).sort((a, b) => b.length - a.length), cache = {};

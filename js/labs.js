@@ -1586,7 +1586,7 @@ class Lab{
   if(this.V)for(const k in this.V.scr){const s=this.V.scr[k];if(s.fig)s.c.setAttribute('aria-label',(this.d.nm||{})[k]+': '+(s.txt||''))}
   if(!$('.lb-mic',this.el).hidden)this.mic()}
  mic(){const c=$('.lb-mic',this.el),x=c.getContext('2d');x.save();x.clearRect(0,0,c.width,c.height);this.d.mic(x,c.width,c.height,this.mt||0,this.p,this.r||this.calc());x.restore()}
- loop(){if(this.raf)return;let l=performance.now();const f=n=>{this.raf=0;const dt=Math.min(.1,(n-l)/1000);l=n;let go=false;const c=this.d.clock;if(!this.el.isConnected)return;
+ loop(){if(this.raf)return;let l=performance.now();const f=n=>{this.raf=0;const dt=Math.max(0,Math.min(.1,(n-l)/1000));l=n;let go=false;const c=this.d.clock;if(!this.el.isConnected)return;
    if(c&&this.on&&!this.pause){this.t=Math.min(c.max,this.t+dt*c.rate);if(this.t>=c.max){this.pause=true;this.say('Tajriba vaqti tugadi.');this.btns()}this.refresh();this.tm();go=true}
    if(!$('.lb-mic',this.el).hidden&&!rm()){this.mt=(this.mt||0)+dt;this.mic();go=true}
    if(this.d.spin&&this.on&&this.V&&!rm()&&!(c&&this.pause)){this.d.spin(this.V,this.p,this.r,dt);this.V.inval();go=true}
@@ -1594,7 +1594,7 @@ class Lab{
  tm(){const e=$('.lb-time b',this.el);if(e)e.textContent=nf(this.t*(this.d.clock.k||1),this.d.clock.d??1)+' '+this.d.clock.u}
  say(t){this.live.textContent=t}
  // parametrlar
- ctl(dis){return Object.entries(this.d.p).filter(([k,c])=>!c.h).map(([k,c])=>c.o?`<label class="lb-c">${c.t}<select data-p="${k}"${dis?' disabled':''}>${c.o.map(([t,v])=>`<option value="${v}"${v===this.p[k]?' selected':''}>${t}</option>`).join('')}</select></label>`:`<label class="lb-c"><span>${c.t}<output>${nf(this.p[k])}${c.u?' '+c.u:''}</output></span><input type="range" data-p="${k}" min="${c.a}" max="${c.b}" step="${c.s}" value="${this.p[k]}"${dis?' disabled':''} aria-valuetext="${nf(this.p[k])} ${c.u||''}"></label>`).join('')}
+ ctl(dis){return Object.entries(this.d.p).filter(([k,c])=>!c.h).map(([k,c])=>c.o?`<label class="lb-c">${c.t}<select data-p="${k}"${dis?' disabled':''}>${c.o.map(([t,v])=>`<option value="${v}"${v===this.p[k]?' selected':''}>${t}</option>`).join('')}</select></label>`:`<label class="lb-c"><span>${c.t}<output>${nf(this.p[k])}${c.u?' '+c.u:''}</output></span><input type="range" data-p="${k}" aria-label="${String(c.t).replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')}" min="${c.a}" max="${c.b}" step="${c.s}" value="${this.p[k]}"${dis?' disabled':''} aria-valuetext="${nf(this.p[k])} ${c.u||''}"></label>`).join('')}
  syncCtl(){for(const i of $$('[data-p]',this.side)){const k=i.dataset.p,c=this.d.p[k];i.value=this.p[k];if(!c.o){$('output',i.closest('label')).textContent=nf(this.p[k])+(c.u?' '+c.u:'');i.setAttribute('aria-valuetext',nf(this.p[k])+' '+(c.u||''))}}}
  setP(q,smooth){clearInterval(this.pi);const d=this.d;const go=v=>{Object.assign(this.p,v);this.syncCtl();this.refresh()};if(!smooth||rm())return go(q);const a={...this.p},t0=performance.now();this.pi=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1400),v={};for(const k in q)v[k]=d.p[k]&&d.p[k].o?q[k]:u<1?Math.round((a[k]+(q[k]-a[k])*u)/(d.p[k].s))*d.p[k].s:q[k];go(v);if(u>=1)clearInterval(this.pi)},40)}
  power(on){this.on=on;this.pause=false;if(!on){this.t=0}this.refresh();if(on)this.loop()}
